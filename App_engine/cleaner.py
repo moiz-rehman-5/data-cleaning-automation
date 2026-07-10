@@ -41,18 +41,18 @@ def interactive_math_adjustment(df, rev_col):
             factor = float(input("Enter the numerical value/factor: ").strip())
             if op == '1':
                 report_df[rev_col] = report_df[rev_col] * factor
-                print(f"✔️ Applied: Multiplied revenue values by {factor}")
+                print(f" Applied: Multiplied revenue values by {factor}")
             elif op == '2':
                 report_df[rev_col] = report_df[rev_col] + factor
-                print(f"✔️ Applied: Added flat amount of {factor} to revenue values")
+                print(f" Applied: Added flat amount of {factor} to revenue values")
             elif op == '3':
                 report_df[rev_col] = report_df[rev_col] - factor
-                print(f"✔️ Applied: Subtracted flat amount of {factor} from revenue values")
+                print(f" Applied: Subtracted flat amount of {factor} from revenue values")
             elif op == '4' and factor != 0:
                 report_df[rev_col] = report_df[rev_col] / factor
-                print(f"✔️ Applied: Divided revenue values by {factor}")
+                print(f" Applied: Divided revenue values by {factor}")
         except ValueError:
-            print("❌ Invalid numeric entry. Proceeding with unscaled baseline revenue figures.")
+            print(" Invalid numeric entry. Proceeding with unscaled baseline revenue figures.")
             
     return report_df
 
@@ -62,26 +62,26 @@ def clean_and_build_sales_report():
     output_file = os.path.join(base_dir, "Automated_Ecom_Sales_Report_Replica.xlsx")
     
     if not os.path.exists(input_file):
-        print("--------------------------------------------------")
+     
         print("ERROR: 'raw_data.csv' file not found!")
         print("Please place your raw sales CSV file as 'raw_data.csv' in this folder.")
-        print("--------------------------------------------------")
+        
         os.system("pause")
         return
 
     print("Cleaning source transaction matrix data...")
     
-    # ----------------------------------------------------
+    
     # DATA PIPELINE PROTOCOLS & CLEANING
-    # ----------------------------------------------------
+   
     df = pd.read_csv(input_file)
     df.drop_duplicates(inplace=True)
     df.dropna(how='all', inplace=True)
     df.columns = df.columns.str.strip().str.replace(' ', '_').str.lower()
 
-    # ----------------------------------------------------
+    
     # SMART COLUMN RESOLVER (FAILSAFE ENGINE)
-    # ----------------------------------------------------
+    
     # 1. Revenue/Financial Column Lookup
     rev_matches = [c for c in df.columns if any(x in c for x in ['amount', 'paid', 'revenue', 'price', 'total', 'sales', 'value', 'cost'])]
     if rev_matches:
@@ -117,7 +117,7 @@ def clean_and_build_sales_report():
     # Ensure financial indicators are processed purely as floating numerical dtypes
     df[rev_col] = df[rev_col].astype(str).str.replace('$', '', regex=False).str.replace(',', '', regex=False).str.strip()
     
-    # FIX: Run numeric conversion step-by-step to prevent string reduction errors
+    #  Run numeric conversion step-by-step to prevent string reduction errors
     converted_numeric = pd.to_numeric(df[rev_col], errors='coerce')
     calculated_median = converted_numeric.median()
     if pd.isna(calculated_median):
@@ -131,9 +131,9 @@ def clean_and_build_sales_report():
     # Get isolated modified data frame for report processing steps
     report_df = interactive_math_adjustment(df, rev_col)
 
-    # ----------------------------------------------------
+    
     # WORKBOOK REPLICA INITIALIZATION & LAYOUT GENERATION
-    # ----------------------------------------------------
+  
     wb = openpyxl.Workbook()
     
     # Corporate Palette Design Constants
@@ -160,9 +160,9 @@ def clean_and_build_sales_report():
         bottom=Side(style='thin', color='D9D9D9')
     )
     
-    # ====================================================
+    
     # SHEET 1: RECONSTRUCTED EXECUTIVE SUMMARY
-    # ====================================================
+    
     ws_report = wb.active
     ws_report.title = "Executive Summary"
     ws_report.views.sheetView[0].showGridLines = True
@@ -256,9 +256,9 @@ def clean_and_build_sales_report():
     t3.number_format = '$#,##0.00'
     t4.number_format = '#,##0'
 
-    # ====================================================
+    
     # SHEET 2: CLEANED UNTOUCHED TRANSACTIONAL SOURCE DATA
-    # ====================================================
+    
     ws_data = wb.create_sheet(title="Cleaned Sales Data")
     ws_data.views.sheetView[0].showGridLines = True
     
@@ -291,7 +291,7 @@ def clean_and_build_sales_report():
             ws.column_dimensions[col_letter].width = max(max_len + 4, 15)
 
     wb.save(output_file)
-    print(f"\n✨ Generation Successful! Replicated spreadsheet file created at: {output_file}")
+    print(f"\n Generation Successful! Replicated spreadsheet file created at: {output_file}")
     print("------------------------- Created BY Moiz -------------------------")
     os.system("pause")
 
